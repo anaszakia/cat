@@ -53,3 +53,53 @@ it('prevents deleting the last super admin', function () {
     $response->assertSessionHasErrors('message');
     $this->assertModelExists($superAdmin);
 });
+
+it('allows creating a user with an 8 character password in production', function () {
+    $manager = User::factory()->create();
+    $manager->givePermissionTo(
+        Permission::findOrCreate('users.view', 'web'),
+        Permission::findOrCreate('users.create', 'web'),
+    );
+
+    $originalEnvironment = app()->environment();
+    app()->detectEnvironment(fn (): string => 'production');
+
+    try {
+        $this->actingAs($manager)
+            ->withSession(['_token' => 'test-token'])
+            ->post(route('users.store'), [
+                '_token' => 'test-token',
+                'name' => 'Peserta Baru',
+                'email' => 'peserta@example.test',
+                'password' => '12345678',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'peserta@example.test',
+        ]);
+    } finally {
+        app()->detectEnvironment(fn (): string => $originalEnvironment);
+    }
+});
+
+it('rejects creating a user with a password shorter than 8 characters', function () {
+    $manager = User::factory()->create();
+    $manager->givePermissionTo(
+        Permission::findOrCreate('users.view', 'web'),
+        Permission::findOrCreate('users.create', 'web'),
+    );
+
+    $this->actingAs($manager)
+        ->post(route('users.store'), [
+            'name' => 'Peserta Pendek',
+            'email' => 'pendek@example.test',
+            'password' => '1234567',
+        ])
+        ->assertSessionHasErrors('password');
+
+    $this->assertDatabaseMissing('users', [
+        'email' => 'pendek@example.test',
+    ]);
+});
