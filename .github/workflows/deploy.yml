@@ -110,6 +110,10 @@ jobs:
             php artisan package:discover --ansi
             php artisan storage:link || true
             php artisan migrate --force
+            if [ \$(id -u) -eq 0 ]; then
+              chown -R www-data:www-data storage bootstrap/cache
+              chgrp www-data .env || true
+            fi
           "
 
       - name: Cleanup SSH key
