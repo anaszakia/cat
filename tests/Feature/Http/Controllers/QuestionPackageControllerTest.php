@@ -68,3 +68,14 @@ it('forbids users without package permissions from managing question packages', 
         ->get(route('question-packages.index'))
         ->assertForbidden();
 });
+
+it('downloads the excel import template for authorized users', function () {
+    $manager = User::factory()->create();
+    $manager->givePermissionTo(Permission::findOrCreate('question-packages.view', 'web'));
+
+    $response = $this->actingAs($manager)
+        ->get(route('question-packages.questions.template'))
+        ->assertOk();
+
+    $response->assertDownload('Template_Import_Soal_CBT.xlsx');
+});

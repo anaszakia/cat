@@ -22,6 +22,7 @@ Route::middleware(config('fortify.email_verification_required') ? ['auth', 'veri
     // CBT administration
     Route::middleware('permission:question-packages.view')->group(function () {
         Route::get('question-packages', [QuestionPackageController::class, 'index'])->name('question-packages.index');
+        Route::get('question-packages/questions/template', [QuestionController::class, 'downloadTemplate'])->name('question-packages.questions.template');
         Route::get('question-packages/{questionPackage}', [QuestionPackageController::class, 'show'])->name('question-packages.show');
         Route::post('question-packages', [QuestionPackageController::class, 'store'])->name('question-packages.store')->middleware('permission:question-packages.create');
         Route::put('question-packages/{questionPackage}', [QuestionPackageController::class, 'update'])->name('question-packages.update')->middleware('permission:question-packages.edit');

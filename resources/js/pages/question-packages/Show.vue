@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ArrowLeft, Download, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import {
     destroy as destroyQuestion,
+    downloadTemplate,
     importExcel as importQuestions,
     store as storeQuestion,
     update as updateQuestion,
@@ -257,6 +258,12 @@ function handleDelete(): void {
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <Button variant="outline" as-child class="w-fit">
+                        <a :href="downloadTemplate().url" download>
+                            <Download class="mr-2 h-4 w-4" />
+                            Download Template
+                        </a>
+                    </Button>
                     <Button
                         type="button"
                         variant="outline"

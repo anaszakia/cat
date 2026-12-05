@@ -10,9 +10,20 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class QuestionController extends Controller
 {
+    public function downloadTemplate(): BinaryFileResponse
+    {
+        $path = resource_path('templates/Template_Kosong_Import_Soal_CBT.xlsx');
+        abort_unless(is_file($path), 404);
+
+        return response()->download($path, 'Template_Import_Soal_CBT.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
     public function importExcel(
         Request $request,
         QuestionPackage $questionPackage,
